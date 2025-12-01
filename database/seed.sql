@@ -1,8 +1,8 @@
--- Sample data for SwapSkill
+-- Sample data for XSkill
 -- Run this after creating the schema
 
 -- Insert sample users
-INSERT INTO users (id, name, email, bio, credits, swap_score, skills_to_teach, skills_to_learn) VALUES
+INSERT INTO users (id, name, email, bio, credits, xscore, skills_to_teach, skills_to_learn, activity_type) VALUES
 (
   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
   'Alice Johnson',
@@ -11,7 +11,8 @@ INSERT INTO users (id, name, email, bio, credits, swap_score, skills_to_teach, s
   25,
   8.5,
   '[{"skill": "Python", "experience_level": "Professional"}, {"skill": "Cooking", "experience_level": "Intermediate"}]'::jsonb,
-  '["Guitar", "Photography"]'::jsonb
+  '["Guitar", "Photography"]'::jsonb,
+  'swapper'
 ),
 (
   'b1ffcd00-ad1c-5fg9-cc7e-7cc0ce491b22',
@@ -21,7 +22,8 @@ INSERT INTO users (id, name, email, bio, credits, swap_score, skills_to_teach, s
   15,
   7.2,
   '[{"skill": "Guitar", "experience_level": "Professional"}, {"skill": "Fitness", "experience_level": "Intermediate"}]'::jsonb,
-  '["Python", "Web Development"]'::jsonb
+  '["Python", "Web Development"]'::jsonb,
+  'teacher'
 ),
 (
   'c2ggde11-be2d-6gh0-dd8f-8dd1df502c33',
@@ -31,7 +33,8 @@ INSERT INTO users (id, name, email, bio, credits, swap_score, skills_to_teach, s
   20,
   6.8,
   '[{"skill": "Photography", "experience_level": "Intermediate"}, {"skill": "Web Development", "experience_level": "Beginner"}]'::jsonb,
-  '["Cooking", "Fitness"]'::jsonb
+  '["Cooking", "Fitness"]'::jsonb,
+  'swapper'
 ),
 (
   'd3hhef22-cf3e-7hi1-ee9g-9ee2eg613d44',
@@ -41,7 +44,8 @@ INSERT INTO users (id, name, email, bio, credits, swap_score, skills_to_teach, s
   30,
   9.1,
   '[{"skill": "Cooking", "experience_level": "Professional"}, {"skill": "Fitness", "experience_level": "Professional"}]'::jsonb,
-  '["Photography", "Guitar"]'::jsonb
+  '["Photography", "Guitar"]'::jsonb,
+  'teacher'
 ),
 (
   'e4iifg33-dg4f-8ij2-ff0h-0ff3fh724e55',
@@ -51,7 +55,8 @@ INSERT INTO users (id, name, email, bio, credits, swap_score, skills_to_teach, s
   18,
   7.9,
   '[{"skill": "Web Development", "experience_level": "Professional"}, {"skill": "Yoga", "experience_level": "Intermediate"}]'::jsonb,
-  '["Python", "Photography"]'::jsonb
+  '["Python", "Photography"]'::jsonb,
+  'swapper'
 );
 
 -- Insert sample sessions

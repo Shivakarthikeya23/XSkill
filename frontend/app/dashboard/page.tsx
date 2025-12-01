@@ -20,28 +20,45 @@ export default function DashboardPage() {
   }, [])
 
   async function loadData() {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      router.push('/login')
-      return
-    }
-
-    setUser(user)
-
     try {
-      // Load profile
-      const profileRes = await api.get(`/api/users/${user.id}`)
-      setProfile(profileRes.data)
+      const { data: { user }, error: userError } = await supabase.auth.getUser()
+      if (userError || !user) {
+        router.push('/login')
+        return
+      }
+
+      setUser(user)
+
+      // Load profile with retry
+      try {
+        const profileRes = await api.get(`/api/users/${user.id}`)
+        setProfile(profileRes.data)
+      } catch (profileError: any) {
+        console.error('Profile load error:', profileError)
+        toast.error('Failed to load profile. Please refresh the page.')
+        return
+      }
 
       // Load sessions
-      const sessionsRes = await api.get('/api/sessions')
-      setSessions(sessionsRes.data)
+      try {
+        const sessionsRes = await api.get('/api/sessions')
+        setSessions(sessionsRes.data || [])
+      } catch (sessionsError: any) {
+        console.error('Sessions load error:', sessionsError)
+        setSessions([])
+      }
 
       // Load transactions
-      const transactionsRes = await api.get('/api/transactions')
-      setTransactions(transactionsRes.data.slice(0, 5))
+      try {
+        const transactionsRes = await api.get('/api/transactions')
+        setTransactions((transactionsRes.data || []).slice(0, 5))
+      } catch (transactionsError: any) {
+        console.error('Transactions load error:', transactionsError)
+        setTransactions([])
+      }
     } catch (error: any) {
-      toast.error('Failed to load data')
+      console.error('Load data error:', error)
+      toast.error('Failed to load data. Please try again.')
     }
   }
 
@@ -56,23 +73,26 @@ export default function DashboardPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-primary-600">
-                SwapSkill
+              <Link href="/" className="flex items-center space-x-3">
+                <img src="/logo.png" alt="XSkill" className="h-10 w-10" style={{ width: '52px', height: '52px' }} />
+                <span className="text-2xl font-bold text-primary-600">XSkill</span>
               </Link>
             </div>
             <div className="flex items-center space-x-4">
-              <Link href="/profile" className="text-gray-700 hover:text-primary-600">
+              <Link href="/profile" className="text-gray-700 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition">
                 Profile
               </Link>
-              <Link href="/search" className="text-gray-700 hover:text-primary-600">
+              <Link href="/search" className="text-gray-700 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition">
                 Find Teachers
               </Link>
               <button
                 onClick={async () => {
                   await supabase.auth.signOut()
+                  localStorage.removeItem('access_token')
                   router.push('/')
+                  router.refresh()
                 }}
-                className="bg-primary-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary-700"
+                className="bg-primary-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary-700 transition"
               >
                 Logout
               </button>
@@ -102,12 +122,12 @@ export default function DashboardPage() {
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">SWAP Score</p>
-                <p className="text-3xl font-bold text-gray-900">{profile.swap_score?.toFixed(1) || '0.0'}</p>
+                <p className="text-sm font-medium text-gray-600">Xscore</p>
+                <p className="text-3xl font-bold text-gray-900">{profile.xscore?.toFixed(1) || '0.0'}</p>
               </div>
               <div className="text-4xl">⭐</div>
             </div>
-            <p className="text-xs text-gray-500 mt-2">Your reputation score</p>
+            <p className="text-xs text-gray-500 mt-2">Your exchange score</p>
           </div>
 
           <div className="bg-white rounded-lg shadow p-6">

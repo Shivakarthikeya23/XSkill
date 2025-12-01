@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
+import api from '@/lib/api'
 
 export default function SignupPage() {
   const [name, setName] = useState('')
@@ -19,28 +20,27 @@ export default function SignupPage() {
     setLoading(true)
 
     try {
-      const { data, error } = await supabase.auth.signUp({
+      // Use backend API to create user and profile
+      const response = await api.post('/api/auth/signup', {
+        name,
         email,
         password,
-        options: {
-          data: {
-            name,
-            bio,
-          },
-        },
+        bio,
       })
 
-      if (error) throw error
-
-      if (data.session) {
-        localStorage.setItem('access_token', data.session.access_token)
-        toast.success('Account created successfully!')
+      if (response.data.access_token) {
+        localStorage.setItem('access_token', response.data.access_token)
+        if (response.data.email_sent) {
+          toast.success('Account created! Please check your email to verify your account.')
+        } else {
+          toast.success('Account created successfully!')
+        }
         router.push('/dashboard')
       } else {
-        toast.success('Please check your email to verify your account!')
+        toast.success('Account created! Please check your email to verify your account.')
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to create account')
+      toast.error(error.response?.data?.detail || error.message || 'Failed to create account')
     } finally {
       setLoading(false)
     }

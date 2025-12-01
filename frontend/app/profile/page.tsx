@@ -10,13 +10,16 @@ import toast from 'react-hot-toast'
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(null)
   const [profile, setProfile] = useState<any>(null)
+  const [transactions, setTransactions] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
   const [editing, setEditing] = useState(false)
   const router = useRouter()
 
   const [formData, setFormData] = useState({
     name: '',
+    age: '',
     bio: '',
+    activity_type: 'learner',
     skills_to_teach: [] as any[],
     skills_to_learn: [] as string[],
   })
@@ -29,25 +32,42 @@ export default function ProfilePage() {
   }, [])
 
   async function loadProfile() {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      router.push('/login')
-      return
-    }
-
-    setUser(user)
-
     try {
-      const res = await api.get(`/api/users/${user.id}`)
-      setProfile(res.data)
-      setFormData({
-        name: res.data.name || '',
-        bio: res.data.bio || '',
-        skills_to_teach: res.data.skills_to_teach || [],
-        skills_to_learn: res.data.skills_to_learn || [],
-      })
+      const { data: { user }, error: userError } = await supabase.auth.getUser()
+      if (userError || !user) {
+        router.push('/login')
+        return
+      }
+
+      setUser(user)
+
+      try {
+        const res = await api.get(`/api/users/${user.id}`)
+        setProfile(res.data)
+        setFormData({
+          name: res.data.name || '',
+          age: res.data.age || '',
+          bio: res.data.bio || '',
+          activity_type: res.data.activity_type || 'learner',
+          skills_to_teach: res.data.skills_to_teach || [],
+          skills_to_learn: res.data.skills_to_learn || [],
+        })
+
+        // Load transactions
+        try {
+          const transactionsRes = await api.get('/api/transactions')
+          setTransactions(transactionsRes.data || [])
+        } catch (txError) {
+          console.error('Transactions load error:', txError)
+          setTransactions([])
+        }
+      } catch (error: any) {
+        console.error('Profile load error:', error)
+        toast.error('Failed to load profile. Please refresh the page.')
+      }
     } catch (error: any) {
-      toast.error('Failed to load profile')
+      console.error('Auth check error:', error)
+      router.push('/login')
     }
   }
 
@@ -140,8 +160,9 @@ export default function ProfilePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-primary-600">
-                SwapSkill
+              <Link href="/" className="flex items-center space-x-3">
+                <img src="/logo.png" alt="XSkill" className="h-10 w-10" style={{ width: '52px', height: '52px' }} />
+                <span className="text-2xl font-bold text-primary-600">XSkill</span>
               </Link>
             </div>
             <div className="flex items-center space-x-4">
@@ -151,9 +172,11 @@ export default function ProfilePage() {
               <button
                 onClick={async () => {
                   await supabase.auth.signOut()
+                  localStorage.removeItem('access_token')
                   router.push('/')
+                  router.refresh()
                 }}
-                className="bg-primary-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary-700"
+                className="bg-primary-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary-700 transition"
               >
                 Logout
               </button>
@@ -186,6 +209,32 @@ export default function ProfilePage() {
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary-500"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Age</label>
+                <input
+                  type="number"
+                  value={formData.age}
+                  onChange={(e) => setFormData({ ...formData, age: e.target.value })}
+                  min="1"
+                  max="120"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Activity Type</label>
+                <select
+                  value={formData.activity_type}
+                  onChange={(e) => setFormData({ ...formData, activity_type: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary-500"
+                >
+                  <option value="learner">Learner</option>
+                  <option value="teacher">Teacher</option>
+                  <option value="swapper">Swapper</option>
+                </select>
+                <p className="mt-1 text-xs text-gray-500">Swapper: Share skills and request to learn from others</p>
               </div>
 
               <div>
@@ -319,6 +368,27 @@ export default function ProfilePage() {
               </div>
 
               <div>
+                <h3 className="text-sm font-medium text-gray-700">Age</h3>
+                <p className="mt-1 text-lg">{profile.age || 'Not specified'}</p>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-medium text-gray-700">Activity Type</h3>
+                <p className="mt-1 text-lg capitalize">{profile.activity_type || 'learner'}</p>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-medium text-gray-700">Certification Status</h3>
+                <p className="mt-1 text-lg">
+                  {profile.is_certified ? (
+                    <span className="text-green-600 font-semibold">✓ Certified Teacher</span>
+                  ) : (
+                    <span className="text-gray-500">Not certified</span>
+                  )}
+                </p>
+              </div>
+
+              <div>
                 <h3 className="text-sm font-medium text-gray-700">Bio</h3>
                 <p className="mt-1 text-gray-600">{profile.bio || 'No bio yet'}</p>
               </div>
@@ -362,8 +432,54 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <h3 className="text-sm font-medium text-gray-700">SWAP Score</h3>
-                <p className="mt-1 text-2xl font-bold text-primary-600">{profile.swap_score?.toFixed(1) || '0.0'}</p>
+                <h3 className="text-sm font-medium text-gray-700">Xscore (Exchange Score)</h3>
+                <p className="mt-1 text-2xl font-bold text-primary-600">{profile.xscore?.toFixed(1) || '0.0'}</p>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-medium text-gray-700 mb-2">Credit History</h3>
+                <div className="space-y-2">
+                  <p className="text-sm text-gray-600">
+                    <span className="font-medium">Credits Left:</span> {profile.credits || 0}
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    <span className="font-medium">Total Acquired:</span>{' '}
+                    {transactions
+                      .filter((t: any) => t.type === 'buy' || t.type === 'earn')
+                      .reduce((sum: number, t: any) => sum + Math.abs(t.credits), 0)}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-medium text-gray-700 mb-2">Recent Transactions</h3>
+                {transactions.length > 0 ? (
+                  <div className="space-y-2 max-h-48 overflow-y-auto">
+                    {transactions.slice(0, 5).map((tx: any) => (
+                      <div key={tx.id} className="flex items-center justify-between p-2 bg-gray-50 rounded text-sm">
+                        <div>
+                          <p className="font-medium">{tx.description || tx.type}</p>
+                          <p className="text-xs text-gray-500">
+                            {new Date(tx.timestamp).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <span className={`font-semibold ${
+                          tx.type === 'earn' || tx.type === 'buy' ? 'text-green-600' : 'text-red-600'
+                        }`}>
+                          {tx.type === 'earn' || tx.type === 'buy' ? '+' : '-'}{Math.abs(tx.credits)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-500 text-sm">No transactions yet</p>
+                )}
+                <Link
+                  href="/credits"
+                  className="mt-2 inline-block text-primary-600 text-sm hover:underline"
+                >
+                  View all transactions →
+                </Link>
               </div>
             </div>
           )}

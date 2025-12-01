@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import api from '@/lib/api'
@@ -8,9 +8,13 @@ import toast from 'react-hot-toast'
 
 export default function AuthCallback() {
   const router = useRouter()
+  const hasProcessed = useRef(false)
 
   useEffect(() => {
+    if (hasProcessed.current) return
+    
     const handleAuthCallback = async () => {
+      hasProcessed.current = true
       try {
         const { data, error } = await supabase.auth.getSession()
         
@@ -25,10 +29,20 @@ export default function AuthCallback() {
           
           // Ensure user profile exists (will be auto-created by backend if missing)
           try {
-            await api.get(`/api/users/${data.session.user.id}`)
+            const profileRes = await api.get(`/api/users/${data.session.user.id}`)
+            if (!profileRes.data) {
+              throw new Error('Profile not found')
+            }
           } catch (profileError: any) {
-            // Profile will be auto-created by backend, just log if there's an issue
+            // Profile will be auto-created by backend, wait a bit and retry
             console.log('Profile check:', profileError.message)
+            await new Promise(resolve => setTimeout(resolve, 1000))
+            try {
+              await api.get(`/api/users/${data.session.user.id}`)
+            } catch (retryError: any) {
+              console.error('Profile retry failed:', retryError)
+              // Continue anyway - profile might be created
+            }
           }
           
           toast.success('Successfully signed in!')
@@ -37,6 +51,7 @@ export default function AuthCallback() {
           router.push('/login')
         }
       } catch (error: any) {
+        console.error('Authentication error:', error)
         toast.error('Authentication error')
         router.push('/login')
       }

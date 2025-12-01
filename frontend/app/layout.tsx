@@ -6,7 +6,7 @@ import { Toaster } from 'react-hot-toast'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'SwapSkill - Learn and Teach Skills',
+  title: 'XSkill - Learn and Teach Skills',
   description: 'A platform where users can teach and learn skills from each other',
 }
 

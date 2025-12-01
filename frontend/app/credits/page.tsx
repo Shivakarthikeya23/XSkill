@@ -57,8 +57,9 @@ export default function CreditsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-primary-600">
-                SwapSkill
+              <Link href="/" className="flex items-center space-x-3">
+                <img src="/logo.png" alt="XSkill" className="h-10 w-10" style={{ width: '52px', height: '52px' }} />
+                <span className="text-2xl font-bold text-primary-600">XSkill</span>
               </Link>
             </div>
             <div className="flex items-center space-x-4">
@@ -68,9 +69,11 @@ export default function CreditsPage() {
               <button
                 onClick={async () => {
                   await supabase.auth.signOut()
+                  localStorage.removeItem('access_token')
                   router.push('/')
+                  router.refresh()
                 }}
-                className="bg-primary-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary-700"
+                className="bg-primary-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary-700 transition"
               >
                 Logout
               </button>
@@ -123,13 +126,18 @@ export default function CreditsPage() {
                 />
               </div>
             </div>
+            <div className="mb-4 p-4 bg-gray-50 rounded-md">
+              <p className="text-sm text-gray-700">
+                <span className="font-semibold">Cost:</span> ${purchaseAmount * 9} (${9} per credit)
+              </p>
+            </div>
             <button
               onClick={handlePurchase}
               className="w-full bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700"
             >
-              Purchase {purchaseAmount} Credits (Simulated Payment)
+              Purchase {purchaseAmount} Credits for ${purchaseAmount * 9} (Simulated Payment)
             </button>
-            <p className="text-xs text-gray-500 text-center">
+            <p className="text-xs text-gray-500 text-center mt-2">
               Note: This is a simulated payment. In production, integrate with a payment provider.
             </p>
           </div>

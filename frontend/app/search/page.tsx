@@ -84,8 +84,9 @@ export default function SearchPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-primary-600">
-                SwapSkill
+              <Link href="/" className="flex items-center space-x-3">
+                <img src="/logo.png" alt="XSkill" className="h-10 w-10" style={{ width: '52px', height: '52px' }} />
+                <span className="text-2xl font-bold text-primary-600">XSkill</span>
               </Link>
             </div>
             <div className="flex items-center space-x-4">
@@ -98,9 +99,11 @@ export default function SearchPage() {
               <button
                 onClick={async () => {
                   await supabase.auth.signOut()
+                  localStorage.removeItem('access_token')
                   router.push('/')
+                  router.refresh()
                 }}
-                className="bg-primary-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary-700"
+                className="bg-primary-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary-700 transition"
               >
                 Logout
               </button>
@@ -161,7 +164,11 @@ export default function SearchPage() {
                     <h3 className="text-xl font-semibold">{teacher.name}</h3>
                     <p className="text-sm text-gray-600">{teacher.email}</p>
                   </div>
-                  <div className="text-2xl">👤</div>
+                  {teacher.profile_pic ? (
+                    <img src={teacher.profile_pic} alt={teacher.name} className="h-12 w-12 rounded-full object-cover" />
+                  ) : (
+                    <div className="text-2xl">👤</div>
+                  )}
                 </div>
 
                 {teacher.bio && (
@@ -196,9 +203,9 @@ export default function SearchPage() {
 
                 <div className="flex items-center justify-between pt-4 border-t">
                   <div>
-                    <p className="text-xs text-gray-500">SWAP Score</p>
+                    <p className="text-xs text-gray-500">Xscore</p>
                     <p className="text-lg font-bold text-primary-600">
-                      {teacher.swap_score?.toFixed(1) || '0.0'}
+                      {teacher.xscore?.toFixed(1) || '0.0'}
                     </p>
                   </div>
                   <div>

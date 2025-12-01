@@ -1,4 +1,4 @@
-# SwapSkill - Skill Exchange Platform
+# XSkill - Skill Exchange Platform
 
 A full-stack web application where users can teach and learn skills from each other using a credits-based system.
 
@@ -14,7 +14,7 @@ A full-stack web application where users can teach and learn skills from each ot
 ## Project Structure
 
 ```
-SwapSkill/
+XSkill/
 ├── frontend/          # Next.js application
 ├── backend/           # FastAPI application
 ├── database/          # Database schema and migrations
@@ -32,22 +32,26 @@ SwapSkill/
 ### Backend Setup
 
 1. Navigate to backend directory:
+
 ```bash
 cd backend
 ```
 
 2. Create virtual environment:
+
 ```bash
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
 3. Install dependencies:
+
 ```bash
 pip install -r requirements.txt
 ```
 
 4. Set up environment variables in `.env`:
+
 ```
 SUPABASE_URL=your_supabase_url
 SUPABASE_KEY=your_supabase_anon_key
@@ -56,6 +60,7 @@ JWT_SECRET=your_jwt_secret
 ```
 
 5. Run the server:
+
 ```bash
 uvicorn main:app --reload
 ```
@@ -63,16 +68,19 @@ uvicorn main:app --reload
 ### Frontend Setup
 
 1. Navigate to frontend directory:
+
 ```bash
 cd frontend
 ```
 
 2. Install dependencies:
+
 ```bash
 npm install
 ```
 
 3. Set up environment variables in `.env.local`:
+
 ```
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
@@ -80,6 +88,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
 4. Run the development server:
+
 ```bash
 npm run dev
 ```
@@ -93,12 +102,15 @@ npm run dev
 ## Features
 
 - User authentication (email/password + Google OAuth)
-- User profiles with skills, certificates, credits, and SWAP score
-- Dynamic credits system (1-3 credits based on teacher experience level)
+- User profiles with skills, certificates, credits, age, activity type (learner/teacher/swapper), and Xscore
+- Dynamic credits system: Beginner=1 credit, Intermediate=2 credits, Professional=3 credits ($9 per credit)
 - Session scheduling and matchmaking
 - Credit transactions and history
-- SWAP score calculation based on ratings, consistency, and engagement
+- Xscore (exchange score) calculation based on ratings, consistency, and engagement
+- Session chat functionality
+- Reviews and ratings for sessions
 - Admin dashboard for certificate verification
+- Home page with recently opted sessions, suggestions, available sessions, and highly rated teachers
 
 ## Deployment
 
@@ -113,4 +125,3 @@ npm run dev
 1. Connect your GitHub repository
 2. Set environment variables
 3. Deploy with Python buildpack
-

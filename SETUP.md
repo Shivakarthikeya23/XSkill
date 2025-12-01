@@ -1,4 +1,4 @@
-# SwapSkill Setup Guide
+# XSkill Setup Guide
 
 ## Prerequisites
 
@@ -107,7 +107,7 @@ The app will be available at `http://localhost:3000`
 3. Search for teachers
 4. Schedule a session
 5. Complete and rate sessions
-6. Check your credits and SWAP score
+6. Check your credits and Xscore
 
 ## Deployment
 

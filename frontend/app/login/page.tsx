@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
+import api from '@/lib/api'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -17,20 +18,41 @@ export default function LoginPage() {
     setLoading(true)
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      // Use backend API for login to ensure profile exists
+      const response = await api.post('/api/auth/login', {
         email,
-        password,
+        password
       })
 
-      if (error) throw error
-
-      if (data.session) {
-        localStorage.setItem('access_token', data.session.access_token)
+      if (response.data.access_token) {
+        localStorage.setItem('access_token', response.data.access_token)
         toast.success('Logged in successfully!')
         router.push('/dashboard')
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to login')
+      // Fallback to direct Supabase login if backend fails
+      try {
+        const { data, error: supabaseError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        })
+
+        if (supabaseError) throw supabaseError
+
+        if (data.session) {
+          localStorage.setItem('access_token', data.session.access_token)
+          // Ensure profile exists
+          try {
+            await api.get(`/api/users/${data.user.id}`)
+          } catch (profileError) {
+            console.log('Profile check:', profileError)
+          }
+          toast.success('Logged in successfully!')
+          router.push('/dashboard')
+        }
+      } catch (fallbackError: any) {
+        toast.error(fallbackError.message || 'Failed to login')
+      }
     } finally {
       setLoading(false)
     }
@@ -55,7 +77,7 @@ export default function LoginPage() {
       <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-lg shadow-lg">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Sign in to SwapSkill
+            Sign in to XSkill
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
             Or{' '}

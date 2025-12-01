@@ -1,4 +1,4 @@
--- SwapSkill Database Schema for Supabase PostgreSQL
+-- XSkill Database Schema for Supabase PostgreSQL
 
 -- Enable UUID extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
@@ -8,12 +8,15 @@ CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
+    age INTEGER,
     bio TEXT,
     profile_pic TEXT,
     skills_to_teach JSONB DEFAULT '[]'::jsonb,
     skills_to_learn JSONB DEFAULT '[]'::jsonb,
     credits INTEGER DEFAULT 10,
-    swap_score FLOAT DEFAULT 0.0,
+    xscore FLOAT DEFAULT 0.0,
+    activity_type TEXT DEFAULT 'learner' CHECK (activity_type IN ('learner', 'teacher', 'swapper')),
+    is_certified BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -79,10 +82,34 @@ CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users
 CREATE TRIGGER update_sessions_updated_at BEFORE UPDATE ON sessions
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- Function to calculate SWAP score (will be called from backend)
+-- Function to calculate Xscore (will be called from backend)
 -- This is a placeholder; actual calculation happens in Python
-COMMENT ON TABLE users IS 'Users table with profile information, skills, credits, and SWAP score';
+COMMENT ON TABLE users IS 'Users table with profile information, skills, credits, and Xscore';
 COMMENT ON TABLE sessions IS 'Sessions between teachers and learners';
 COMMENT ON TABLE transactions IS 'Credit transaction history';
 COMMENT ON TABLE verification_docs IS 'Uploaded certificates and verification documents';
+
+-- Add reviews table for session reviews
+CREATE TABLE IF NOT EXISTS reviews (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    session_id UUID NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+    reviewer_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    reviewee_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    review_text TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Add messages table for chat functionality
+CREATE TABLE IF NOT EXISTS messages (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    session_id UUID NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+    sender_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    message_text TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_reviews_session_id ON reviews(session_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_reviewee_id ON reviews(reviewee_id);
+CREATE INDEX IF NOT EXISTS idx_messages_session_id ON messages(session_id);
 
